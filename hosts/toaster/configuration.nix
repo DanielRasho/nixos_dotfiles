@@ -39,8 +39,8 @@
   programs.nh = {
     enable = true;
     clean.enable = true;
-    clean.extraArgs = "--keep 3 keep-since 4d";
-    flake = "/home/smaug/nixos-config#toaster";
+    clean.extraArgs = "--keep 3 --keep-since 4d";
+    flake = "/home/smaug/nixos-config";
   };
 
   # ==============
