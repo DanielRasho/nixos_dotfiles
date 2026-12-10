@@ -22,6 +22,12 @@
     ../../modules/nixos/packages.nix
   ];
 
+  # ==============
+  # CLOCK
+  # ==============
+  time.timeZone = "America/Guatemala";
+  time.hardwareClockInLocalTime = true;
+
   services.printing.enable = true;
   system.stateVersion = "26.11"; # The release this machine was first installed with. Never change it.
   
