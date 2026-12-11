@@ -153,9 +153,10 @@ in
           on-click = "hyprctl switchxkblayout all next";
         };
 
-        # The focused workspace's layout, written by config/layouts.lua.
+        # The layout of the workspace on this bar's monitor, written by
+        # config/layouts.lua. Waybar gives the command the monitor's name.
         "custom/layout" = {
-          exec = ''cat "$XDG_RUNTIME_DIR/hypr-layout" 2>/dev/null || echo monadtall'';
+          exec = ''cat "$XDG_RUNTIME_DIR/hypr-layout-$WAYBAR_OUTPUT_NAME" 2>/dev/null || echo monadtall'';
           interval = "once";
           signal = 8;
           format = "${i.layout} {}";

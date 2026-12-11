@@ -6,9 +6,9 @@
 -- focused workspace. Reloading the config puts every workspace back on the
 -- first layout.
 --
--- The bar shows the focused workspace's layout: this file writes its name
--- to $XDG_RUNTIME_DIR/hypr-layout and signals waybar (see waybar.nix,
--- "custom/layout").
+-- Each monitor's bar shows the layout of the workspace on that monitor:
+-- this file writes its name to $XDG_RUNTIME_DIR/hypr-layout-<monitor> and
+-- signals waybar (see waybar.nix, "custom/layout").
 
 local M = {}
 
@@ -24,21 +24,24 @@ M.layouts = {
 -- workspace id -> index in M.layouts. Missing means 1 (the default).
 local current = {}
 
-local state_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-layout"
+local state_prefix = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-layout-"
 
 local function index_of(ws)
     return current[ws.id] or 1
 end
 
--- Tell the bar which layout the focused workspace uses.
+-- Tell every monitor's bar which layout its workspace uses. All monitors
+-- are rewritten each time, so whichever event comes last leaves them right.
 function M.update_bar()
-    local ws = hl.get_active_workspace()
-    local name = ws and ws.id and M.layouts[index_of(ws)].name or M.layouts[1].name
+    for _, mon in ipairs(hl.get_monitors()) do
+        local ws = mon.active_workspace
+        local name = ws and ws.id and M.layouts[index_of(ws)].name or M.layouts[1].name
 
-    local f = io.open(state_file, "w")
-    if f then
-        f:write(name, "\n")
-        f:close()
+        local f = io.open(state_prefix .. mon.name, "w")
+        if f then
+            f:write(name, "\n")
+            f:close()
+        end
     end
     -- Only signal a waybar that has finished starting (--older 3: running
     -- for 3+ seconds). The signal kills a waybar that hasn't set up its
@@ -99,9 +102,11 @@ function M.resize(step)
     end
 end
 
--- Keep the bar right when switching workspace or monitor.
+-- Keep the bars right when a monitor shows another workspace (switching,
+-- or two monitors swapping theirs) or a monitor is plugged in.
 hl.on("workspace.active", M.update_bar)
-hl.on("monitor.focused", M.update_bar)
+hl.on("workspace.move_to_monitor", M.update_bar)
+hl.on("monitor.added", M.update_bar)
 hl.on("hyprland.start", M.update_bar)
 hl.on("config.reloaded", M.update_bar)
 
