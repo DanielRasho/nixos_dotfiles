@@ -17,7 +17,7 @@
 
     ../../modules/desktop/kde
     ../../modules/desktop/qtile
-
+    ../../modules/desktop/hyprland
 
     ../../modules/nixos/packages.nix
   ];
